@@ -57,12 +57,22 @@ def src_anubis(domain, timeout):
     yield from json.loads(fetch(f"https://jldc.me/anubis/subdomains/{urllib.parse.quote(domain)}", timeout))
 
 
+def src_otx(domain, timeout):
+    url = f"https://otx.alienvault.com/api/v1/indicators/domain/{urllib.parse.quote(domain)}/passive_dns"
+    data = json.loads(fetch(url, timeout))
+    for row in data.get("passive_dns", []):
+        name = row.get("hostname")
+        if name:
+            yield name
+
+
 SOURCES = {
     "crtsh": src_crtsh,
     "certspotter": src_certspotter,
     "hackertarget": src_hackertarget,
     "rapiddns": src_rapiddns,
     "anubis": src_anubis,
+    "otx": src_otx,
 }
 
 
@@ -107,6 +117,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("-r", "--resolve", action="store_true", help="resolve names and keep only live ones")
     ap.add_argument("-t", "--timeout", type=float, default=25.0)
     ap.add_argument("-w", "--workers", type=int, default=32, help="threads for DNS resolution")
+    ap.add_argument("-m", "--match", help="keep only names containing this substring (case-insensitive)")
     ap.add_argument("-o", "--output", help="write .json or .txt")
     args = ap.parse_args(argv)
 
@@ -124,6 +135,10 @@ def main(argv: list[str] | None = None) -> int:
             print(f"    {key:<13} {status}  [{secs:.1f}s]", file=sys.stderr)
             for n in names:
                 found.setdefault(n, set()).add(key)
+
+    if args.match:
+        needle = args.match.lower()
+        found = {n: s for n, s in found.items() if needle in n}
 
     records = [{"name": n, "sources": sorted(s)} for n, s in sorted(found.items())]
 

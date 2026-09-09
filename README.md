@@ -4,8 +4,9 @@ Passive subdomain enumeration from public data sources.
 
 ## Features
 
-- parallel queries to crt.sh, certspotter, hackertarget, rapiddns, anubis
+- parallel queries to crt.sh, certspotter, hackertarget, rapiddns, anubis, otx
 - optional DNS resolution with wildcard-DNS filtering
+- `-m/--match` substring filter on results
 - standard library only; per-source error reporting
 
 ## Usage
@@ -13,7 +14,8 @@ Passive subdomain enumeration from public data sources.
 ```
     python subscope.py example.com
     python subscope.py example.com -r -o subs.json
-    python subscope.py example.com -s crtsh,certspotter
+    python subscope.py example.com -s crtsh,certspotter,otx
+    python subscope.py example.com -m api
 ```
 
 Run `python subscope.py -h` for all options.
@@ -21,6 +23,15 @@ Run `python subscope.py -h` for all options.
 ## Requirements
 
 Python 3.9+ and the standard library only (no third-party packages).
+Running the tests needs `pytest` (`pip install pytest`).
+
+## Tests
+
+```
+    python -m pytest -q
+```
+
+CI runs the suite on Python 3.9, 3.11 and 3.13 for every push and pull request.
 
 ## Scope / ethics
 
